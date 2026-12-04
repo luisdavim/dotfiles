@@ -1,0 +1,98 @@
+#! /usr/bin/env bash
+
+age=""
+duration=""
+seconds=""
+regex='([[:space:]]|^)(([0-9]+[smhd])+)([[:space:]]|$)'
+
+function to_seconds() {
+  local rest="${1}" factor
+  seconds=""
+  [[ -n $rest ]] || return 1
+  seconds=0
+
+  while [[ -n $rest ]]; do
+    if [[ ! $rest =~ ^([0-9]+)([dhms]) ]]; then
+      seconds=""
+      return 1
+    fi
+
+    case ${BASH_REMATCH[2]} in
+      d) factor=86400 ;;
+      h) factor=3600 ;;
+      m) factor=60 ;;
+      s) factor=1 ;;
+    esac
+
+    seconds=$((seconds + 10#${BASH_REMATCH[1]} * factor))
+    rest=${rest#"${BASH_REMATCH[0]}"}
+  done
+}
+
+function convert() {
+  duration=""
+  seconds=""
+  if [[ "${*}" =~ $regex ]]; then
+    duration="${BASH_REMATCH[2]}"
+  else
+    return
+  fi
+  to_seconds "${duration}"
+}
+
+function replace() {
+  convert "${*}"
+  echo "${*//$duration/$seconds}"
+}
+
+function check() {
+  local op="${1}"
+  shift
+  convert "${*}"
+  if [ -z "${seconds}" ]; then
+    echo "${*}"
+    return
+  fi
+  if eval '[ "${seconds}" -"${op}" "${age}" ]'; then
+    echo "${*}"
+  fi
+}
+
+function compare() {
+  local op="${1}"
+  shift
+  to_seconds "${1}"
+  age="${seconds}"
+  seconds=""
+  shift
+
+  if [ -z "${age}" ]; then
+    echo "missing argument: age"
+    exit 1
+  fi
+
+  while IFS=$'\n' read -r line; do
+    check "${op}" "${line}"
+  done
+}
+
+case "${1}" in
+  older*)
+    shift
+    compare "gt" "${@}"
+    ;;
+  younger*)
+    shift
+    compare "lt" "${@}"
+    ;;
+  *)
+    if [ -n "${*}" ]; then
+      replace "${*}"
+      exit
+    fi
+
+    while IFS=$'\n' read -r line; do
+      replace "${line}"
+    done
+    ;;
+esac
