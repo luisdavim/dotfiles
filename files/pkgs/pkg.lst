@@ -15,9 +15,7 @@ bash-completion
 bat
 bc
 binutils
-binutils-bin
 binutils-gold
-binutils-libs
 bison
 boost
 brotli
@@ -184,8 +182,6 @@ libksba
 libllvm
 libltdl
 liblua53
-liblua54
-libluajit
 liblz4
 liblzma
 liblzo
@@ -224,7 +220,6 @@ libtheora
 libtiff
 libtirpc
 libtool
-libtreesitter
 libunbound
 libunibilium
 libunistring
@@ -274,7 +269,6 @@ neovim
 net-tools
 netcat-openbsd
 nmap
-nmap-ncat
 nodejs
 oh-my-posh
 oniguruma
