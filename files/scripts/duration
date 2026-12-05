@@ -1,5 +1,6 @@
 #! /usr/bin/env bash
 
+# global vars are used for performance, to avoid sub-shells
 age=""
 duration=""
 seconds=""

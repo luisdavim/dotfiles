@@ -11,7 +11,7 @@ function usage() {
     echo ''
   fi
   cat <<- EOF
-		Usage: $(basename $0) [<flags>]
+		Usage: $(basename "${0}") [<flags>]
 
 		Flags:
 		  -h, --help                            display help
@@ -25,8 +25,10 @@ function usage() {
   exit 0
 }
 
+DEBUG=false
 FORCE=""
 POSITIONAL=()
+
 while [[ $# -gt 0 ]]; do
   key="$1"
 
@@ -56,10 +58,19 @@ if [[ ${FORCE} == "true" ]]; then
   FORCE="--grace-period=0 --force"
 fi
 
+if [[ ${DEBUG} == "true" ]]; then
+  echo "cleaning old replicasets..."
+fi
 eval "kubectl get rs -A --no-headers | awk '{if (\$3 + \$4 + \$5 == 0) print \" -n \"\$1, \$2 }' | xargs -L1 -r kubectl delete rs ${FORCE}"
 
+if [[ ${DEBUG} == "true" ]]; then
+  echo "cleaning old jobs..."
+fi
 eval "kubectl get job -A -o=go-template='{{range .items}}{{if or .status.succeeded .status.failed}}{{.metadata.name}} -n {{.metadata.namespace}}{{\"\n\"}}{{end}}{{end}}' | xargs -L1 -r kubectl delete job ${FORCE}"
 
+if [[ ${DEBUG} == "true" ]]; then
+  echo "cleaning completed pods..."
+fi
 # kubectl get po -A --no-headers | grep -v Running | awk '{print $2 " -n " $1}' | xargs -L1 -r kubectl delete ${FORCE} po
 # kubectl get po -A --field-selector 'status.phase!=Running' -o json | kubectl delete ${FORCE} -f -
 eval "kubectl delete pods --field-selector 'status.phase!=Running' -A ${FORCE}"
