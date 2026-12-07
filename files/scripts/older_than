@@ -3,4 +3,4 @@
 # example:
 #   kubectl get po | older_than 2d
 
-duration_to_seconds older "${@}"
+duration older "${@}"
