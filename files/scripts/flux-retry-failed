@@ -3,6 +3,8 @@
 POSITIONAL=()
 DEBUG="false"
 FORCE="false"
+RESET="false"
+NUKE="false"
 ROLLBACK="false"
 
 function usage {
@@ -38,6 +40,14 @@ while [[ $# -gt 0 ]]; do
       FORCE="true"
       shift
       ;;
+    -R | --reset)
+      RESET="true"
+      shift
+      ;;
+    -N | --nuke)
+      NUKE="true"
+      shift
+      ;;
     -r | --rollback)
       ROLLBACK="true"
       shift
@@ -61,12 +71,24 @@ if [[ "${DEBUG}" == "true" ]]; then
   echo -e "RELEASES:\n${releases}"
 fi
 
+if [[ "${RESET}" == "true" ]]; then
+  TS="$(date -u +%s)"
+  echo "${releases}" | xargs -r -I% kubectl annotate --field-manager=flux-client-side-apply --overwrite hr % "reconcile.fluxcd.io/requestedAt=${TS}" "reconcile.fluxcd.io/resetAt=${TS}"
+  exit
+fi
+
+if [[ "${FORCE}" == "true" ]]; then
+  TS="$(date -u +%s)"
+  echo "${releases}" | xargs -r -I% kubectl annotate --field-manager=flux-client-side-apply --overwrite hr % "reconcile.fluxcd.io/requestedAt=${TS}" "reconcile.fluxcd.io/forceAt=${TS}"
+  exit
+fi
+
 echo "${releases}" | xargs -r -L1 kubectl patch hr --type='json' -p='[{"op": "replace", "path": "/spec/suspend", "value": true}]'
 if [[ "${ROLLBACK}" == "true" ]]; then
   [[ ${DEBUG} == "true" ]] && echo "Rolling back releases!"
   echo "${releases}" | awk '{print "helm-rollback -p " $0}' | xargs -r -I {} sh -c "{}"
 fi
-if [[ "${FORCE}" == "true" ]]; then
+if [[ "${NUKE}" == "true" ]]; then
   [[ ${DEBUG} == "true" ]] && echo "Deleting Helm secrets"
   echo "${releases}" | awk '{print "kubectl delete secret -n " $3 " -l name="$1}' | xargs -r -I {} sh -c "{}"
 fi
