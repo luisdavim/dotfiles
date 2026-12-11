@@ -110,6 +110,7 @@ fi
 export GOPROXY="https://proxy.golang.org,direct"
 export GO111MODULE=on
 export GOVIM_GOPLS_FLAGS=-remote=auto
+export GODEBUG=goindex=0 # workaround for https://github.com/golang/go/issues/71698
 
 if [[ "${GITHUB_TOKEN:-null}" == "null" ]]; then
   unset GITHUB_TOKEN

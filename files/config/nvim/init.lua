@@ -10,10 +10,6 @@ end
 
 local gh = function(x) return 'https://github.com/' .. x end
 
-vim.api.nvim_create_user_command('PackUpdate', function()
-  vim.pack.update()
-end, {})
-
 vim.api.nvim_create_autocmd("PackChanged", {
   callback = function(ev)
     local plugin = ev.data
