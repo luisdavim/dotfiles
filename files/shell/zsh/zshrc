@@ -36,6 +36,10 @@ if [[ "${TERMINAL_EMULATOR}" == "JetBrains-JediTerm" ]]; then
   NO_MULTIPLEXER="true"
 fi
 
+if [ -n "${NVIM:-}" ] || [ -n "${VIMRUNTIME:-}" ]; then
+  NO_MULTIPLEXER="true"
+fi
+
 if [[ "${TERM_PROGRAM}" == "Apple_Terminal" ]]; then
   NO_MULTIPLEXER="true"
 fi
