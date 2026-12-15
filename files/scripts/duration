@@ -13,12 +13,13 @@ function to_seconds() {
   seconds=0
 
   while [[ -n $rest ]]; do
-    if [[ ! $rest =~ ^([0-9]+)([dhms]) ]]; then
+    if [[ ! $rest =~ ^([0-9]+)([ydhms]) ]]; then
       seconds=""
       return 1
     fi
 
     case ${BASH_REMATCH[2]} in
+      y) factor=31536000 ;;
       d) factor=86400 ;;
       h) factor=3600 ;;
       m) factor=60 ;;
