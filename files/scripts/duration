@@ -4,7 +4,7 @@
 age=""
 duration=""
 seconds=""
-regex='([[:space:]]|^)(([0-9]+[smhd])+)([[:space:]]|$)'
+regex='([[:space:]]|^)(([0-9]+[smhdy])+)([[:space:]]|$)'
 
 function to_seconds() {
   local rest="${1}" factor
