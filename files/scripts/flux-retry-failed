@@ -71,15 +71,19 @@ if [[ "${DEBUG}" == "true" ]]; then
   echo -e "RELEASES:\n${releases}"
 fi
 
-if [[ "${RESET}" == "true" ]]; then
+if [[ "${RESET}" == "true" ]] || [[ "${FORCE}" == "true" ]]; then
   TS="$(date -u +%s)"
-  echo "${releases}" | xargs -r -I% kubectl annotate --field-manager=flux-client-side-apply --overwrite hr % "reconcile.fluxcd.io/requestedAt=${TS}" "reconcile.fluxcd.io/resetAt=${TS}"
-  exit
-fi
+  args=()
 
-if [[ "${FORCE}" == "true" ]]; then
-  TS="$(date -u +%s)"
-  echo "${releases}" | xargs -r -I% kubectl annotate --field-manager=flux-client-side-apply --overwrite hr % "reconcile.fluxcd.io/requestedAt=${TS}" "reconcile.fluxcd.io/forceAt=${TS}"
+  if [[ "${RESET}" == "true" ]]; then
+    args+=("reconcile.fluxcd.io/requestedAt=${TS}" "reconcile.fluxcd.io/resetAt=${TS}")
+  fi
+
+  if [[ "${FORCE}" == "true" ]]; then
+    args+=("reconcile.fluxcd.io/requestedAt=${TS}" "reconcile.fluxcd.io/forceAt=${TS}")
+  fi
+
+  echo "${releases}" | xargs -r -I% kubectl annotate --field-manager=flux-client-side-apply --overwrite hr % "${args[@]}"
   exit
 fi
 
