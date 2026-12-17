@@ -17,7 +17,7 @@ function usage {
     echo ''
   fi
   cat <<- EOF
-		Usage: $(basename "$0") <url> [<flags>]
+		Usage: $(basename "${0}") <url> [<flags>]
 
 		Flags:
 			-h, --help                      display help
@@ -103,7 +103,7 @@ re='^[+-]?[0-9]+([.][0-9]+)?$'
 if [[ $w =~ $re ]]; then
   saveIFS=$IFS
   IFS=":"
-  gowsp=($GOPATH)
+  gowsp=(${GOPATH})
   IFS=$saveIFS
   workspace=${gowsp[${w}]}
 else
@@ -127,7 +127,7 @@ else
 fi
 
 if [[ "${LARGE_REPO}" != "true" ]]; then
-  exit 0
+  exit
 fi
 
 if [ -x "$(command -v scalar)" ]; then

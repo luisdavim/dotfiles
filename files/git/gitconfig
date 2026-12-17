@@ -12,6 +12,8 @@
 [fetch]
   prune = true
   # pruneTags = true
+[worktree]
+  guessRemote = true
 [log]
   date = relative
 [format]

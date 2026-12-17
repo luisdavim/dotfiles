@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+
+# Usage: wtree <git url> (in an empty directory)
+
+function main_branch() {
+  if [ ! -f ".bare/refs/remotes/origin/HEAD" ]; then
+    git remote set-head origin --auto &> /dev/null
+  fi
+  git branch -rl "*/HEAD" | rev | cut -d/ -f1 | rev
+}
+
+REPO_URL="${1:-}"
+REPO_PATH="${2:-}"
+
+if [ -z "${REPO_URL}" ]; then
+  echo "Error: Missing repository URL."
+  echo "Usage: $(basename "${0}") <repo-url> [repo-path]"
+  exit 1
+fi
+
+if [ -n "${REPO_PATH}" ]; then
+  mkdir -p "${REPO_PATH}"
+  cd "${REPO_PATH}" || exit
+fi
+
+if [ -n "$(ls -A)" ]; then
+  echo "Error: Repo directory is not empty!"
+  echo "To keep your worktree setup clean, please run this in a fresh folder."
+  exit 1
+fi
+
+git clone --bare "${REPO_URL}" .bare
+
+echo "gitdir: ./.bare" > .git
+
+git config remote.origin.fetch "+refs/heads/*:refs/remotes/origin/*"
+
+git fetch --all
+main="$(main_branch)"
+git worktree add --guess-remote "${main}"
+git branch --set-upstream-to="origin/${main}" "${main}"
