@@ -70,6 +70,7 @@
   file-style = box
   hyperlinks = true
   hyperlinks-file-link-format = "file-line://{path}:{line}"
+  paging = never
 [merge]
   conflictstyle = diff3
 [diff]
