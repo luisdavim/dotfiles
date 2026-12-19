@@ -124,6 +124,7 @@ inetutils
 jo
 jq
 jsoncpp
+just
 k9s
 kakoune
 krb5
@@ -254,6 +255,7 @@ m4
 make
 man
 mesa
+mise
 mlocate
 monolith
 mosh
