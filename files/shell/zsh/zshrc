@@ -307,6 +307,10 @@ if [[ -n "${HOMEBREW_PREFIX}" ]]; then
   [[ ! -f "${HOMEBREW_PREFIX}/opt/asdf/asdf.sh" ]] || source "${HOMEBREW_PREFIX}/opt/asdf/asdf.sh"
 fi
 
+if [[ -x "$(command -v mise)"]]; then
+  eval "$(mise activate zsh)"
+fi
+
 [[ ! -f ~/.zshrc.local ]] || source ~/.zshrc.local
 
 autoload -Uz compinit
